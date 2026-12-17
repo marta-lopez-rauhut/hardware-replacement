@@ -1,157 +1,276 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training</title>
-<meta name="title" content="Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training">
-<meta name="description" content="Improving the energy efficiency of AI workloads through next-generation hardware can reduce their environmental footprint, but producing this hardware also has significant impacts, and efficiency improvements can lead to rebound effects. Understanding the impacts of hardware upgrades and adopting good practices is particularly important for small-scale local AI infrastructure, such as that used by research laboratories, small companies, and individual practitioners. In this work, we investigate how hardware upgrades and usage patterns affect the environmental footprint of AI training at a local scale. Using direct power measurements, we evaluate the energy efficiency of a representative computer vision workload, training a Vision Transformer (ViT) across PyTorch versions, performance optimization techniques, and hardware setups spanning five NVIDIA GPU generations and multiple server configurations. We then assess and discuss the impact, both operational and embodied, of concrete hardware upgrade and workload evolution scenarios over a six-year period, considering three geographic locations and three environmental impact categories: climate change, water use, and abiotic resource depletion. Our study shows that the environmental benefits of hardware upgrades depend strongly on usage and workload evolution patterns, as well as on the location and environmental category considered. Our findings outline that the impact of good practices can be significant compared to hardware upgrades: software updates alone can reduce impacts or enable significant workload growth; turning off idle servers can lead to considerable impact reduction; and upgrading hardware components other than GPUs can exacerbate overall impacts for compute-bound workloads like the one we consider. Importantly, our study also points out the key importance of workload evolution patterns, and the potentially dramatic impact of increasing workloads to match hardware capacity. We hope that our analysis, based on the actual technical evolution of the last six years rather than uncertain projections, will provide insights to guide future decisions and policy design.">
-<meta name="author" content="Marta López-Rauhut, Loic Landrieu, Mathieu Aubry, Anne-Laure Ligozat">
-<meta name="keywords" content="AI training, environmental impact, hardware replacement, energy efficiency, computer vision">
-<meta name="robots" content="index, follow">
-<meta name="theme-color" content="#2563eb">
-<link rel="icon" type="image/png" href="static/images/graphics-card.png">
-<link rel="canonical" href="https://marta-lopez-rauhut.github.io/hardware-replacement/">
-<meta name="citation_title" content="Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training">
-<meta name="citation_author" content="Marta López-Rauhut">
-<meta name="citation_author" content="Loic Landrieu">
-<meta name="citation_author" content="Mathieu Aubry">
-<meta name="citation_author" content="Anne-Laure Ligozat">
-<meta name="citation_publication_date" content="2026/11/26">
-<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2611.36719">
-<meta name="citation_arxiv_id" content="2611.36719">
-<meta property="og:type" content="article">
-<meta property="og:title" content="Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training">
-<meta property="og:description" content="Improving the energy efficiency of AI workloads through next-generation hardware can reduce their environmental footprint, but producing this hardware also has significant impacts, and efficiency improvements can lead to rebound effects. Understanding the impacts of hardware upgrades and adopting good practices is particularly important for small-scale local AI infrastructure, such as that used by research laboratories, small companies, and individual practitioners. In this work, we investigate how hardware upgrades and usage patterns affect the environmental footprint of AI training at a local scale. Using direct power measurements, we evaluate the energy efficiency of a representative computer vision workload, training a Vision Transformer (ViT) across PyTorch versions, performance optimization techniques, and hardware setups spanning five NVIDIA GPU generations and multiple server configurations. We then assess and discuss the impact, both operational and embodied, of concrete hardware upgrade and workload evolution scenarios over a six-year period, considering three geographic locations and three environmental impact categories: climate change, water use, and abiotic resource depletion. Our study shows that the environmental benefits of hardware upgrades depend strongly on usage and workload evolution patterns, as well as on the location and environmental category considered. Our findings outline that the impact of good practices can be significant compared to hardware upgrades: software updates alone can reduce impacts or enable significant workload growth; turning off idle servers can lead to considerable impact reduction; and upgrading hardware components other than GPUs can exacerbate overall impacts for compute-bound workloads like the one we consider. Importantly, our study also points out the key importance of workload evolution patterns, and the potentially dramatic impact of increasing workloads to match hardware capacity. We hope that our analysis, based on the actual technical evolution of the last six years rather than uncertain projections, will provide insights to guide future decisions and policy design.">
-<meta property="og:url" content="https://marta-lopez-rauhut.github.io/hardware-replacement/">
-<meta property="og:image" content="https://marta-lopez-rauhut.github.io/hardware-replacement/static/images/figure-5.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training">
-<meta name="twitter:description" content="Improving the energy efficiency of AI workloads through next-generation hardware can reduce their environmental footprint, but producing this hardware also has significant impacts, and efficiency improvements can lead to rebound effects. Understanding the impacts of hardware upgrades and adopting good practices is particularly important for small-scale local AI infrastructure, such as that used by research laboratories, small companies, and individual practitioners. In this work, we investigate how hardware upgrades and usage patterns affect the environmental footprint of AI training at a local scale. Using direct power measurements, we evaluate the energy efficiency of a representative computer vision workload, training a Vision Transformer (ViT) across PyTorch versions, performance optimization techniques, and hardware setups spanning five NVIDIA GPU generations and multiple server configurations. We then assess and discuss the impact, both operational and embodied, of concrete hardware upgrade and workload evolution scenarios over a six-year period, considering three geographic locations and three environmental impact categories: climate change, water use, and abiotic resource depletion. Our study shows that the environmental benefits of hardware upgrades depend strongly on usage and workload evolution patterns, as well as on the location and environmental category considered. Our findings outline that the impact of good practices can be significant compared to hardware upgrades: software updates alone can reduce impacts or enable significant workload growth; turning off idle servers can lead to considerable impact reduction; and upgrading hardware components other than GPUs can exacerbate overall impacts for compute-bound workloads like the one we consider. Importantly, our study also points out the key importance of workload evolution patterns, and the potentially dramatic impact of increasing workloads to match hardware capacity. We hope that our analysis, based on the actual technical evolution of the last six years rather than uncertain projections, will provide insights to guide future decisions and policy design.">
-<meta name="twitter:image" content="https://marta-lopez-rauhut.github.io/hardware-replacement/static/images/figure-5.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/css/bulma.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.1/css/all.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-<link rel="stylesheet" href="static/css/index.css">
-<link rel="stylesheet" href="static/css/project.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training", "abstract": "Improving the energy efficiency of AI workloads through next-generation hardware can reduce their environmental footprint, but producing this hardware also has significant impacts, and efficiency improvements can lead to rebound effects. Understanding the impacts of hardware upgrades and adopting good practices is particularly important for small-scale local AI infrastructure, such as that used by research laboratories, small companies, and individual practitioners. In this work, we investigate how hardware upgrades and usage patterns affect the environmental footprint of AI training at a local scale. Using direct power measurements, we evaluate the energy efficiency of a representative computer vision workload, training a Vision Transformer (ViT) across PyTorch versions, performance optimization techniques, and hardware setups spanning five NVIDIA GPU generations and multiple server configurations. We then assess and discuss the impact, both operational and embodied, of concrete hardware upgrade and workload evolution scenarios over a six-year period, considering three geographic locations and three environmental impact categories: climate change, water use, and abiotic resource depletion. Our study shows that the environmental benefits of hardware upgrades depend strongly on usage and workload evolution patterns, as well as on the location and environmental category considered. Our findings outline that the impact of good practices can be significant compared to hardware upgrades: software updates alone can reduce impacts or enable significant workload growth; turning off idle servers can lead to considerable impact reduction; and upgrading hardware components other than GPUs can exacerbate overall impacts for compute-bound workloads like the one we consider. Importantly, our study also points out the key importance of workload evolution patterns, and the potentially dramatic impact of increasing workloads to match hardware capacity. We hope that our analysis, based on the actual technical evolution of the last six years rather than uncertain projections, will provide insights to guide future decisions and policy design.", "description": "Improving the energy efficiency of AI workloads through next-generation hardware can reduce their environmental footprint, but producing this hardware also has significant impacts, and efficiency improvements can lead to rebound effects. Understanding the impacts of hardware upgrades and adopting good practices is particularly important for small-scale local AI infrastructure, such as that used by research laboratories, small companies, and individual practitioners. In this work, we investigate how hardware upgrades and usage patterns affect the environmental footprint of AI training at a local scale. Using direct power measurements, we evaluate the energy efficiency of a representative computer vision workload, training a Vision Transformer (ViT) across PyTorch versions, performance optimization techniques, and hardware setups spanning five NVIDIA GPU generations and multiple server configurations. We then assess and discuss the impact, both operational and embodied, of concrete hardware upgrade and workload evolution scenarios over a six-year period, considering three geographic locations and three environmental impact categories: climate change, water use, and abiotic resource depletion. Our study shows that the environmental benefits of hardware upgrades depend strongly on usage and workload evolution patterns, as well as on the location and environmental category considered. Our findings outline that the impact of good practices can be significant compared to hardware upgrades: software updates alone can reduce impacts or enable significant workload growth; turning off idle servers can lead to considerable impact reduction; and upgrading hardware components other than GPUs can exacerbate overall impacts for compute-bound workloads like the one we consider. Importantly, our study also points out the key importance of workload evolution patterns, and the potentially dramatic impact of increasing workloads to match hardware capacity. We hope that our analysis, based on the actual technical evolution of the last six years rather than uncertain projections, will provide insights to guide future decisions and policy design.", "author": [{"@type": "Person", "name": "Marta López-Rauhut", "affiliation": [{"@type": "Organization", "name": "LIGM, CNRS, Univ Gustave Eiffel, ENPC, IP Paris, France"}, {"@type": "Organization", "name": "Université Paris-Saclay, CNRS, LISN, France"}]}, {"@type": "Person", "name": "Loic Landrieu", "affiliation": [{"@type": "Organization", "name": "LIGM, CNRS, Univ Gustave Eiffel, ENPC, IP Paris, France"}]}, {"@type": "Person", "name": "Mathieu Aubry", "affiliation": [{"@type": "Organization", "name": "LIGM, CNRS, Univ Gustave Eiffel, ENPC, IP Paris, France"}]}, {"@type": "Person", "name": "Anne-Laure Ligozat", "affiliation": [{"@type": "Organization", "name": "Université Paris-Saclay, CNRS, ENSIIE, LISN, France"}]}], "datePublished": "2026-11-26", "url": "https://marta-lopez-rauhut.github.io/hardware-replacement/", "sameAs": "https://arxiv.org/abs/2611.36719", "encoding": {"@type": "MediaObject", "contentUrl": "https://arxiv.org/pdf/2611.36719", "encodingFormat": "application/pdf"}, "isAccessibleForFree": true}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training</title>
+  <meta name="title" content="Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training">
+  <meta name="description"
+    content="Improving the energy efficiency of AI workloads through next-generation hardware can reduce their environmental footprint, but producing this hardware also has significant impacts, and efficiency improvements can lead to rebound effects. Understanding the impacts of hardware upgrades and adopting good practices is particularly important for small-scale local AI infrastructure, such as that used by research laboratories, small companies, and individual practitioners. In this work, we investigate how hardware upgrades and usage patterns affect the environmental footprint of AI training at a local scale. Using direct power measurements, we evaluate the energy efficiency of a representative computer vision workload, training a Vision Transformer (ViT) across PyTorch versions, performance optimization techniques, and hardware setups spanning five NVIDIA GPU generations and multiple server configurations. We then assess and discuss the impact, both operational and embodied, of concrete hardware upgrade and workload evolution scenarios over a six-year period, considering three geographic locations and three environmental impact categories: climate change, water use, and abiotic resource depletion. Our study shows that the environmental benefits of hardware upgrades depend strongly on usage and workload evolution patterns, as well as on the location and environmental category considered. Our findings outline that the impact of good practices can be significant compared to hardware upgrades: software updates alone can reduce impacts or enable significant workload growth; turning off idle servers can lead to considerable impact reduction; and upgrading hardware components other than GPUs can exacerbate overall impacts for compute-bound workloads like the one we consider. Importantly, our study also points out the key importance of workload evolution patterns, and the potentially dramatic impact of increasing workloads to match hardware capacity. We hope that our analysis, based on the actual technical evolution of the last six years rather than uncertain projections, will provide insights to guide future decisions and policy design.">
+  <meta name="author" content="Marta López-Rauhut, Loic Landrieu, Mathieu Aubry, Anne-Laure Ligozat">
+  <meta name="keywords"
+    content="AI training, environmental impact, hardware replacement, energy efficiency, computer vision">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" type="image/png" href="static/images/graphics-card.png">
+  <link rel="canonical" href="https://marta-lopez-rauhut.github.io/hardware-replacement/">
+  <meta name="citation_title"
+    content="Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training">
+  <meta name="citation_author" content="Marta López-Rauhut">
+  <meta name="citation_author" content="Loic Landrieu">
+  <meta name="citation_author" content="Mathieu Aubry">
+  <meta name="citation_author" content="Anne-Laure Ligozat">
+  <meta name="citation_publication_date" content="2026/11/26">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2611.36719">
+  <meta name="citation_arxiv_id" content="2611.36719">
+  <meta property="og:type" content="article">
+  <meta property="og:title"
+    content="Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training">
+  <meta property="og:description"
+    content="Improving the energy efficiency of AI workloads through next-generation hardware can reduce their environmental footprint, but producing this hardware also has significant impacts, and efficiency improvements can lead to rebound effects. Understanding the impacts of hardware upgrades and adopting good practices is particularly important for small-scale local AI infrastructure, such as that used by research laboratories, small companies, and individual practitioners. In this work, we investigate how hardware upgrades and usage patterns affect the environmental footprint of AI training at a local scale. Using direct power measurements, we evaluate the energy efficiency of a representative computer vision workload, training a Vision Transformer (ViT) across PyTorch versions, performance optimization techniques, and hardware setups spanning five NVIDIA GPU generations and multiple server configurations. We then assess and discuss the impact, both operational and embodied, of concrete hardware upgrade and workload evolution scenarios over a six-year period, considering three geographic locations and three environmental impact categories: climate change, water use, and abiotic resource depletion. Our study shows that the environmental benefits of hardware upgrades depend strongly on usage and workload evolution patterns, as well as on the location and environmental category considered. Our findings outline that the impact of good practices can be significant compared to hardware upgrades: software updates alone can reduce impacts or enable significant workload growth; turning off idle servers can lead to considerable impact reduction; and upgrading hardware components other than GPUs can exacerbate overall impacts for compute-bound workloads like the one we consider. Importantly, our study also points out the key importance of workload evolution patterns, and the potentially dramatic impact of increasing workloads to match hardware capacity. We hope that our analysis, based on the actual technical evolution of the last six years rather than uncertain projections, will provide insights to guide future decisions and policy design.">
+  <meta property="og:url" content="https://marta-lopez-rauhut.github.io/hardware-replacement/">
+  <meta property="og:image"
+    content="https://marta-lopez-rauhut.github.io/hardware-replacement/static/images/figure-5.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title"
+    content="Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training">
+  <meta name="twitter:description"
+    content="Improving the energy efficiency of AI workloads through next-generation hardware can reduce their environmental footprint, but producing this hardware also has significant impacts, and efficiency improvements can lead to rebound effects. Understanding the impacts of hardware upgrades and adopting good practices is particularly important for small-scale local AI infrastructure, such as that used by research laboratories, small companies, and individual practitioners. In this work, we investigate how hardware upgrades and usage patterns affect the environmental footprint of AI training at a local scale. Using direct power measurements, we evaluate the energy efficiency of a representative computer vision workload, training a Vision Transformer (ViT) across PyTorch versions, performance optimization techniques, and hardware setups spanning five NVIDIA GPU generations and multiple server configurations. We then assess and discuss the impact, both operational and embodied, of concrete hardware upgrade and workload evolution scenarios over a six-year period, considering three geographic locations and three environmental impact categories: climate change, water use, and abiotic resource depletion. Our study shows that the environmental benefits of hardware upgrades depend strongly on usage and workload evolution patterns, as well as on the location and environmental category considered. Our findings outline that the impact of good practices can be significant compared to hardware upgrades: software updates alone can reduce impacts or enable significant workload growth; turning off idle servers can lead to considerable impact reduction; and upgrading hardware components other than GPUs can exacerbate overall impacts for compute-bound workloads like the one we consider. Importantly, our study also points out the key importance of workload evolution patterns, and the potentially dramatic impact of increasing workloads to match hardware capacity. We hope that our analysis, based on the actual technical evolution of the last six years rather than uncertain projections, will provide insights to guide future decisions and policy design.">
+  <meta name="twitter:image"
+    content="https://marta-lopez-rauhut.github.io/hardware-replacement/static/images/figure-5.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/project.css">
+  <script
+    type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training", "abstract": "Improving the energy efficiency of AI workloads through next-generation hardware can reduce their environmental footprint, but producing this hardware also has significant impacts, and efficiency improvements can lead to rebound effects. Understanding the impacts of hardware upgrades and adopting good practices is particularly important for small-scale local AI infrastructure, such as that used by research laboratories, small companies, and individual practitioners. In this work, we investigate how hardware upgrades and usage patterns affect the environmental footprint of AI training at a local scale. Using direct power measurements, we evaluate the energy efficiency of a representative computer vision workload, training a Vision Transformer (ViT) across PyTorch versions, performance optimization techniques, and hardware setups spanning five NVIDIA GPU generations and multiple server configurations. We then assess and discuss the impact, both operational and embodied, of concrete hardware upgrade and workload evolution scenarios over a six-year period, considering three geographic locations and three environmental impact categories: climate change, water use, and abiotic resource depletion. Our study shows that the environmental benefits of hardware upgrades depend strongly on usage and workload evolution patterns, as well as on the location and environmental category considered. Our findings outline that the impact of good practices can be significant compared to hardware upgrades: software updates alone can reduce impacts or enable significant workload growth; turning off idle servers can lead to considerable impact reduction; and upgrading hardware components other than GPUs can exacerbate overall impacts for compute-bound workloads like the one we consider. Importantly, our study also points out the key importance of workload evolution patterns, and the potentially dramatic impact of increasing workloads to match hardware capacity. We hope that our analysis, based on the actual technical evolution of the last six years rather than uncertain projections, will provide insights to guide future decisions and policy design.", "description": "Improving the energy efficiency of AI workloads through next-generation hardware can reduce their environmental footprint, but producing this hardware also has significant impacts, and efficiency improvements can lead to rebound effects. Understanding the impacts of hardware upgrades and adopting good practices is particularly important for small-scale local AI infrastructure, such as that used by research laboratories, small companies, and individual practitioners. In this work, we investigate how hardware upgrades and usage patterns affect the environmental footprint of AI training at a local scale. Using direct power measurements, we evaluate the energy efficiency of a representative computer vision workload, training a Vision Transformer (ViT) across PyTorch versions, performance optimization techniques, and hardware setups spanning five NVIDIA GPU generations and multiple server configurations. We then assess and discuss the impact, both operational and embodied, of concrete hardware upgrade and workload evolution scenarios over a six-year period, considering three geographic locations and three environmental impact categories: climate change, water use, and abiotic resource depletion. Our study shows that the environmental benefits of hardware upgrades depend strongly on usage and workload evolution patterns, as well as on the location and environmental category considered. Our findings outline that the impact of good practices can be significant compared to hardware upgrades: software updates alone can reduce impacts or enable significant workload growth; turning off idle servers can lead to considerable impact reduction; and upgrading hardware components other than GPUs can exacerbate overall impacts for compute-bound workloads like the one we consider. Importantly, our study also points out the key importance of workload evolution patterns, and the potentially dramatic impact of increasing workloads to match hardware capacity. We hope that our analysis, based on the actual technical evolution of the last six years rather than uncertain projections, will provide insights to guide future decisions and policy design.", "author": [{"@type": "Person", "name": "Marta López-Rauhut", "affiliation": [{"@type": "Organization", "name": "LIGM, CNRS, Univ Gustave Eiffel, ENPC, IP Paris, France"}, {"@type": "Organization", "name": "Université Paris-Saclay, CNRS, LISN, France"}]}, {"@type": "Person", "name": "Loic Landrieu", "affiliation": [{"@type": "Organization", "name": "LIGM, CNRS, Univ Gustave Eiffel, ENPC, IP Paris, France"}]}, {"@type": "Person", "name": "Mathieu Aubry", "affiliation": [{"@type": "Organization", "name": "LIGM, CNRS, Univ Gustave Eiffel, ENPC, IP Paris, France"}]}, {"@type": "Person", "name": "Anne-Laure Ligozat", "affiliation": [{"@type": "Organization", "name": "Université Paris-Saclay, CNRS, ENSIIE, LISN, France"}]}], "datePublished": "2026-11-26", "url": "https://marta-lopez-rauhut.github.io/hardware-replacement/", "sameAs": "https://arxiv.org/abs/2611.36719", "encoding": {"@type": "MediaObject", "contentUrl": "https://arxiv.org/pdf/2611.36719", "encodingFormat": "application/pdf"}, "isAccessibleForFree": true}</script>
 </head>
+
 <body>
-<nav class="section-nav" aria-label="Page sections">
-  <ul>
-    <li><a href="#tldr">Summary</a></li>
-    <li><a href="#methodology">Methodology</a></li>
-    <li><a href="#software-efficiency">Software efficiency</a></li>
-    <li><a href="#hardware-efficiency">Hardware efficiency</a></li>
-    <li><a href="#environmental-assessment">Environmental assessment</a></li>
-    <li><a href="#bibtex">BibTeX</a></li>
-    <li><a href="#acknowledgements">Acknowledgements</a></li>
-  </ul>
-</nav>
-<main>
-<section id="abstract" class="hero"><div class="hero-body"><div class="container is-max-desktop has-text-centered"><h1 class="title is-1 publication-title">Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training</h1><div class="is-size-5 publication-authors"><span class="author-block"><a href="https://marta-lopez-rauhut.github.io">Marta López-Rauhut</a><sup>1,2</sup></span>
-<span class="author-block"><a href="https://loiclandrieu.com">Loic Landrieu</a><sup>1</sup></span>
-<span class="author-block"><a href="https://mathieuaubry.github.io">Mathieu Aubry</a><sup>1</sup></span>
-<span class="author-block"><a href="https://perso.limsi.fr/annlor/">Anne-Laure Ligozat</a><sup>3</sup></span>
-</div><div class="publication-authors affiliations"><div><sup>1</sup> LIGM, CNRS, Univ Gustave Eiffel, ENPC, IP Paris, France</div><div><sup>2</sup> Université Paris-Saclay, CNRS, LISN, France</div><div><sup>3</sup> Université Paris-Saclay, CNRS, ENSIIE, LISN, France</div></div><div class="publication-links"><span class="link-block"><a href="https://arxiv.org/pdf/2611.36719" target="_blank" rel="noopener noreferrer" class="external-link button is-normal is-rounded is-dark"><span class="icon" aria-hidden="true"><i class="fas fa-file-pdf"></i></span><span>Paper</span></a></span><span class="link-block"><a href="https://arxiv.org/abs/2611.36719" target="_blank" rel="noopener noreferrer" class="external-link button is-normal is-rounded is-dark"><span class="icon" aria-hidden="true"><i class="ai ai-arxiv"></i></span><span>arXiv</span></a></span></div></div></div></section>
-<section id="tldr" class="section hero is-light"><div class="container is-max-desktop"><h2 class="title is-3 has-text-centered">Summary</h2><div class="content"><p class="empty-copy">Hardware <b>energy efficiency improvements</b> are often associated with environmental impact savings from reduced electricity use. But, do these savings compensate for the <b>manufacturing impacts</b> of more efficienct hardware? We answer this question in the context of <b>local infrastructures</b> for <b>AI model training</b>, analyzing actual efficiency improvements from 2021 to 2027.</p></div>
-<article id="takeaways" class="card observation-card" aria-labelledby="takeaways-heading">
-<div class="card-content">
-<h3 id="takeaways-heading" class="title is-5">Takeaways</h3>
-<div class="content">
-<ul class="editable-bullets">
-<li><b>PyTorch optimizations</b> alone can improve efficiency significantly, by <b>4x</b> in our setup</li>
-<li><b>Upgrading hardware needlessly</b> can increase environmental impacts by <b>3x to 4x</b> without increasing efficiency</li>
-<li>Many manufacturing impacts <b>cannot be offset</b> via efficiency gains, like water stress and abiotic resource depletion</li>
-<li><b>Rebound effects</b> can easily trump over the environmental savings of energy efficiency improvements</li>
-</ul>
-</div>
-</div>
-</article>
-</div></section>
-<section id="methodology" class="section hero is-white"><div class="container is-max-desktop"><h2 class="title is-3 has-text-centered">Methodology</h2><div class="content">
-<ul class="editable-bullets">
-<li><b>Experiment:</b> Train a ViT-B/16 for image classification on ImageNet-1k</li>
-<li><b>Setup:</b> Single server with one RTX A6000, two Intel Xeon Silver 4208, and 64 GB of RAM</li>
-<li><b>Measurement:</b> Server power consumption in one-second intervals for 30 to 180 minutes</li>
-<li><b>Metrics:</b> <i>Efficiency</i> (images per second, img/s) and <i>throughput</i> (images per joule, img/J)</li>
-</ul></div></div></section>
-<section id="software-efficiency" class="section hero is-white"><div class="container is-max-desktop"><h2 class="title is-3 has-text-centered">Software efficiency</h2>
-<div class="content"><p class="has-text-justified">Software alone can increase efficiency by leveraging the capabilities of the hardware. We focus on <b>PyTorch</b> as the leading framework in deep learning research, and evaluate the efficiency achieved by <b>optimizations</b> and different <b>PyTorch versions</b>.</p></div>
-<article class="card observation-card" aria-label="Software efficiency observations">
-<div class="card-content">
-<div class="content">
-<ul class="editable-bullets">
-<li>Compilation + Automatic Mixed Precision + Flash attention provides a <b>4x</b> efficiency boost</li>
-<li>Default PyTorch efficiency <b>dropped by 85%</b> when TensorFloat32 was disabled <b>in version 1.12</b></li>
-<li><b>PyTorch 2.0</b> introduced compilation and Flash attention, initially <b>reducing efficiency by 25%</b> in our setup</li>
-</ul>
-</div>
-</div>
-</article>
-<div class="content software-figure-grid"><figure id="figure-1"><h3 class="software-figure-title">PyTorch optimization efficiency</h3><a href="static/images/figure-1.svg"><img src="static/images/figure-1.svg" width="1320" height="416" alt="" loading="lazy"></a><figcaption><b>Impact of PyTorch optimizations on training efficiency. </b>Automatic Mixed Precision (AMP) reduces memory usage and makes it possible to double the batch size.</figcaption></figure><figure id="figure-2"><h3 class="software-figure-title">PyTorch version efficiency</h3><a href="static/images/figure-2.svg"><img src="static/images/figure-2.svg" width="1320" height="387" alt="" loading="lazy"></a><figcaption><b>Impact of PyTorch versions on training efficiency.</b> We compare default settings to all applicable optimizations enabled or disabled. Overlapping identical markers correspond to different CUDA builds of the same version. BS = batch size.</figcaption></figure></div>
-</div></section>
-<section id="hardware-efficiency" class="section hero is-white"><div class="container is-max-desktop"><h2 class="title is-3 has-text-centered">Hardware efficiency</h2>
-<div class="content"><p class="has-text-justified">We analyze the efficiency of hardware <b>beyond GPUs</b>: PCIe interconnection bandwidth, RAM capacity, disk type, and CPUs.
-</p></div>
-<article class="card observation-card" aria-label="Hardware efficiency observations">
-<div class="card-content">
-<div class="content">
-<ul class="editable-bullets">
-<li><b>Upgrading</b> from NVIDIA Pascal to Turing increases efficiency by <b>~5x</b>; upgrading from Turing to Ada, by <b>~2x</b></li>
-<li><b>GPU efficiency gains</b> stem from hardware improvements coupled with broader <b>software optimization support</b></li>
-<li>WebDataset, a <b>software-side solution</b>, bridges a <b>65%</b> efficiency gap between an HDD and an SSD</li>
-<li>Using a <b>12-year-old CPU</b> barely affects efficiency for our <b>compute-bound</b> ViT training</li>
-</ul>
-</div>
-</div>
-</article>
-<div class="content"><figure id="figure-4"><a href="static/images/figure-4.svg"><img src="static/images/figure-4.svg" width="1320" height="747" alt="" loading="lazy"></a><figcaption><b>Impact of hardware on training efficiency.</b> Baseline: power-capped RTX A6000 with all PyTorch optimizations enabled. The GPU plot shows peak efficiency for power-capped graphics cards. PCIe Bandwidth bar labels indicate nominal unidirectional bandwidth.</figcaption></figure></div>
-</div></section>
-<section id="environmental-assessment" class="section hero is-white"><div class="container is-max-desktop"><h2 class="title is-3 has-text-centered">Environmental assessment</h2>
-<div class="content"><p class="has-text-justified">We estimate the environmental impacts of training on a local server during <b>six years</b> for three impact categories: <b>climate change</b>, <b>water use</b>, and <b>abiotic resource depletion</b>. We simulate three GPU upgrade and three workload evolution scenarios:</p></div>
-<div class="content"><figure id="figure-5"><a href="static/images/figure-5.svg"><img src="static/images/figure-5.svg" width="1320" height="701" alt="" loading="lazy"></a><figcaption><b>GPU upgrade and workload evolution scenarios.</b> Exponential workload evolution: the workload doubles every three years. Adjusted workload evolution: the workload increases with the throughput of the current hardware-software setup.</figcaption></figure>
-<article class="card observation-card environmental-observations" aria-label="Environmental assessment observations">
-<div class="card-content">
-<div class="content">
-<ul class="editable-bullets">
-<li><div class="observation-with-action"><span><b>Omitting good practices</b>, such as keeping servers on, can <b>raise emissions</b> significantly for low workloads</span><button type="button" class="impact-example-button" data-impact-example="server-on" hidden aria-label="Show emissions at low utilization">Show</button></div></li>
-<li><div class="observation-with-action"><span>Upgrading <b>all server components</b> instead of just GPUs drastically <b>increases embodied</b> impacts</span><button type="button" class="impact-example-button" data-impact-example="full-server" hidden aria-label="Show full server upgrade comparison">Show</button></div></li>
-<li><div class="observation-with-action"><span><b>Water use and abiotic depletion</b> impacts of hardware production <b>cannot be offset</b> through efficiency gains</span><button type="button" class="impact-example-button" data-impact-example="embodied" hidden aria-label="Show hardware production impacts">Show</button></div></li>
-<li><div class="observation-with-action"><span><b>Rebound effects</b> can overshadow efficiency gains, if workloads grow with the capabilities of new hardware</span><button type="button" class="impact-example-button" data-impact-example="rebound" hidden aria-label="Show the Adjusted workload">Show</button></div></li>
-</ul>
-</div>
-</div>
-</article>
-</div></div></section>
-<section id="bibtex" class="section hero is-light"><div class="container is-max-desktop"><h2 class="title is-3 has-text-centered">BibTeX</h2><div class="content"><pre><code>@preprint{lopezrauhut2026environmentalimpacthardware,
+  <nav class="section-nav" aria-label="Page sections">
+    <ul>
+      <li><a href="#tldr">Summary</a></li>
+      <li><a href="#methodology">Methodology</a></li>
+      <li><a href="#software-efficiency">Software efficiency</a></li>
+      <li><a href="#hardware-efficiency">Hardware efficiency</a></li>
+      <li><a href="#environmental-assessment">Environmental assessment</a></li>
+      <li><a href="#bibtex">BibTeX</a></li>
+      <li><a href="#acknowledgements">Acknowledgements</a></li>
+    </ul>
+  </nav>
+  <main>
+    <section id="abstract" class="hero">
+      <div class="hero-body">
+        <div class="container is-max-desktop has-text-centered">
+          <h1 class="title is-1 publication-title">Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training</h1>
+          <div class="is-size-5 publication-authors"><span class="author-block"><a
+                href="https://marta-lopez-rauhut.github.io">Marta López-Rauhut</a><sup>1,2</sup></span>
+            <span class="author-block"><a href="https://loiclandrieu.com">Loic Landrieu</a><sup>1</sup></span>
+            <span class="author-block"><a href="https://mathieuaubry.github.io">Mathieu Aubry</a><sup>1</sup></span>
+            <span class="author-block"><a href="https://perso.limsi.fr/annlor/">Anne-Laure Ligozat</a><sup>3</sup></span>
+          </div>
+          <div class="publication-authors affiliations">
+            <div><sup>1</sup> LIGM, CNRS, Univ Gustave Eiffel, ENPC, IP Paris, France</div>
+            <div><sup>2</sup> Université Paris-Saclay, CNRS, LISN, France</div>
+            <div><sup>3</sup> Université Paris-Saclay, CNRS, ENSIIE, LISN, France</div>
+          </div>
+          <div class="publication-links"><span class="link-block"><a href="https://arxiv.org/pdf/2611.36719"
+                target="_blank" rel="noopener noreferrer"
+                class="external-link button is-normal is-rounded is-dark"><span class="icon" aria-hidden="true"><i
+                    class="fas fa-file-pdf"></i></span><span>Paper</span></a></span><span class="link-block"><a
+                href="https://arxiv.org/abs/2611.36719" target="_blank" rel="noopener noreferrer"
+                class="external-link button is-normal is-rounded is-dark"><span class="icon" aria-hidden="true"><i
+                    class="ai ai-arxiv"></i></span><span>arXiv</span></a></span></div>
+        </div>
+      </div>
+    </section>
+    <section id="tldr" class="section hero is-light">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Summary</h2>
+        <div class="content">
+          <p class="empty-copy">Hardware <b>energy efficiency improvements</b> are often associated with environmental impact savings from reduced electricity use. But, do these savings compensate for the <b>manufacturing impacts</b> of more efficienct hardware? We answer this question in the context of <b>local infrastructures</b> for <b>AI model training</b>, analyzing actual efficiency improvements from 2021 to 2027.</p>
+        </div>
+        <article id="takeaways" class="card observation-card" aria-labelledby="takeaways-heading">
+          <div class="card-content">
+            <h3 id="takeaways-heading" class="title is-5">Takeaways</h3>
+            <div class="content">
+              <ul class="editable-bullets">
+                <li><b>PyTorch optimizations</b> alone can improve efficiency significantly, by <b>4x</b> in our setup</li>
+                <li><b>Upgrading hardware needlessly</b> can increase environmental impacts by <b>3x to 4x</b> without increasing efficiency</li>
+                <li>Many manufacturing impacts <b>cannot be offset</b> via efficiency gains, like water stress and abiotic resource depletion</li>
+                <li><b>Rebound effects</b> can easily trump over the environmental savings of energy efficiency improvements</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section id="methodology" class="section hero is-white">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Methodology</h2>
+        <div class="content">
+          <ul class="editable-bullets">
+            <li><b>Experiment:</b> Train a ViT-B/16 for image classification on ImageNet-1k</li>
+            <li><b>Reference:</b> Single server with one RTX A6000, two Intel Xeon Silver 4208, and 64 GB of RAM</li>
+            <li><b>Variations:</b> Of GPU, CPU, RAM capacity, disk type, and interconnection bandwidth</li>
+            <li><b>Measurement:</b> Server power consumption in one-second intervals for 30 to 180 minutes</li>
+            <li><b>Metrics:</b> <i>Efficiency</i> (images per second, img/s) and <i>throughput</i> (images per joule,
+              img/J)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <section id="software-efficiency" class="section hero is-white">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Software efficiency</h2>
+        <div class="content">
+          <p class="has-text-justified">Software alone can increase efficiency by leveraging the capabilities of the hardware. We focus on <b>PyTorch</b> as the leading framework in deep learning research, and evaluate the efficiency achieved by <b>optimizations</b> and different <b>PyTorch versions</b>.</p>
+        </div>
+        <article class="card observation-card" aria-label="Software efficiency observations">
+          <div class="card-content">
+            <div class="content">
+              <ul class="editable-bullets">
+                <li>Compilation + Automatic Mixed Precision + Flash attention provides a <b>4x</b> efficiency boost</li>
+                <li>Default PyTorch efficiency <b>dropped by 85%</b> when TensorFloat32 was disabled <b>in version 1.12</b></li>
+                <li><b>PyTorch 2.0</b> introduced compilation and Flash attention, initially <b>reducing efficiency by 25%</b> in our setup</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+        <div class="content software-figure-grid">
+          <figure id="figure-1">
+            <h3 class="software-figure-title">PyTorch optimization efficiency</h3><a
+              href="static/images/figure-1.svg"><img src="static/images/figure-1.svg" width="1320" height="416" alt=""
+                loading="lazy"></a>
+            <figcaption><b>Impact of PyTorch optimizations on training efficiency. </b>Automatic Mixed Precision (AMP) reduces memory usage and makes it possible to double the batch size.</figcaption>
+          </figure>
+          <figure id="figure-2">
+            <h3 class="software-figure-title">PyTorch version efficiency</h3><a href="static/images/figure-2.svg"><img
+                src="static/images/figure-2.svg" width="1320" height="387" alt="" loading="lazy"></a>
+            <figcaption><b>Impact of PyTorch versions on training efficiency.</b> We compare default settings to all applicable optimizations enabled or disabled. Overlapping identical markers correspond to different CUDA builds of the same version. BS = batch size.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+    <section id="hardware-efficiency" class="section hero is-white">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Hardware efficiency</h2>
+        <div class="content">
+          <p class="has-text-justified">We analyze the efficiency of hardware <b>beyond GPUs</b>: PCIe interconnection bandwidth, RAM capacity, disk type, and CPUs.
+          </p>
+        </div>
+        <article class="card observation-card" aria-label="Hardware efficiency observations">
+          <div class="card-content">
+            <div class="content">
+              <ul class="editable-bullets">
+                <li><b>Upgrading</b> from NVIDIA Pascal to Turing increases efficiency by <b>~5x</b>; upgrading from Turing to Ada, by <b>~2x</b></li>
+                <li><b>GPU efficiency gains</b> stem from hardware improvements coupled with broader <b>software optimization support</b></li>
+                <li>WebDataset, a <b>software-side solution</b>, bridges a <b>65%</b> efficiency gap between an HDD and an SSD</li>
+                <li>Using a <b>12-year-old CPU</b> barely affects efficiency for our <b>compute-bound</b> ViT training</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+        <div class="content">
+          <figure id="figure-4"><a href="static/images/figure-4.svg"><img src="static/images/figure-4.svg" width="1320"
+                height="747" alt="" loading="lazy"></a>
+            <figcaption><b>Impact of hardware on training efficiency.</b> Baseline: power-capped RTX A6000 with all PyTorch optimizations enabled. The GPU plot shows peak efficiency for power-capped graphics cards. PCIe Bandwidth bar labels indicate nominal unidirectional bandwidth.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+    <section id="environmental-assessment" class="section hero is-white">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Environmental assessment</h2>
+        <div class="content">
+          <p class="has-text-justified">We estimate the environmental impacts of training on a local server during <b>six years</b> for three impact categories: <b>climate change</b>, <b>water use</b>, and <b>abiotic resource depletion</b>. We simulate three GPU upgrade and three workload evolution scenarios:</p>
+        </div>
+        <div class="content">
+          <figure id="figure-5"><a href="static/images/figure-5.svg"><img src="static/images/figure-5.svg" width="1320"
+                height="701" alt="" loading="lazy"></a>
+            <figcaption><b>GPU upgrade and workload evolution scenarios.</b> Exponential workload evolution: the workload doubles every three years. Adjusted workload evolution: the workload increases with the throughput of the current hardware-software setup.</figcaption>
+          </figure>
+          <article class="card observation-card environmental-observations"
+            aria-label="Environmental assessment observations">
+            <div class="card-content">
+              <div class="content">
+                <ul class="editable-bullets">
+                  <li>
+                    <div class="observation-with-action"><span><b>Omitting good practices</b>, such as keeping servers on, can <b>raise emissions</b> significantly for low workloads</span><button type="button" class="impact-example-button" data-impact-example="server-on" hidden aria-label="Show emissions in Poland at low utilization">Show</button></div>
+                  </li>
+                  <li>
+                    <div class="observation-with-action"><span>Upgrading <b>all server components</b> instead of just GPUs drastically <b>increases embodied</b> impacts</span><button type="button" class="impact-example-button" data-impact-example="full-server" hidden aria-label="Show full server upgrade comparison">Show</button></div>
+                  </li>
+                  <li>
+                    <div class="observation-with-action"><span><b>Water use and abiotic depletion</b> impacts of hardware production <b>cannot be offset</b> through efficiency gains</span><button type="button" class="impact-example-button" data-impact-example="embodied" hidden aria-label="Show hardware production impacts">Show</button></div>
+                  </li>
+                  <li>
+                    <div class="observation-with-action"><span><b>Rebound effects</b> can overshadow efficiency gains, if workloads grow with the capabilities of new hardware</span><button type="button" class="impact-example-button" data-impact-example="rebound" hidden aria-label="Show the Adjusted workload">Show</button></div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="bibtex" class="section hero is-light">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">BibTeX</h2>
+        <div class="content">
+          <pre><code>@preprint{lopezrauhut2026environmentalimpacthardware,
   title  = {Environmental Impact of Hardware Usage and Replacement Practices in Local AI Training},
   author = {Marta López-Rauhut and Loic Landrieu and Mathieu Aubry and Anne-Laure Ligozat},
   year   = {2026},
   doi    = {10.48550/arXiv.2611.36719},
   url    = {https://arxiv.org/abs/2611.36719}
-}</code></pre></div></div></section>
-<section id="acknowledgements" class="section hero is-white"><div class="container is-max-desktop"><h2 class="title is-3 has-text-centered">Acknowledgements</h2><div class="content"><p>This work was supported by the ANR project SHARP ANR-23-PEIA-0008 in the context of the PEPR IA. The authors would like to thank all the colleagues at the IMAGINE lab who lent their hardware for the purposes of the efficiency assessment in this work, and who provided valuable insights and recommendations: Ségolène Albouy, Sonat Baltacı, Paul Borne–Pons, Gatien Chenu, Victor Hoffmann, Syrine Kalleli, Paul Kervegan, Fei Meng, Yohann Perron, and Nicolás Violante.</p></div></div></section>
-</main><footer class="footer">
-  <div class="container">
-    <div class="columns is-centered">
-      <div class="column is-8">
+}</code></pre>
+        </div>
+      </div>
+    </section>
+    <section id="acknowledgements" class="section hero is-white">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3 has-text-centered">Acknowledgements</h2>
         <div class="content">
-          <p>
-            <a href="https://marta-lopez-rauhut.github.io/gen-ai-footprint/">Template</a>. This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
-            You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel="license"  href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
-            Commons Attribution-ShareAlike 4.0 International License</a>.
-          </p>
+          <p>This work was supported by the ANR project SHARP ANR-23-PEIA-0008 in the context of the PEPR IA. The
+            authors would like to thank all the colleagues at the IMAGINE lab who lent their hardware for the purposes
+            of the efficiency assessment in this work, and who provided valuable insights and recommendations: Ségolène
+            Albouy, Sonat Baltacı, Paul Borne–Pons, Gatien Chenu, Victor Hoffmann, Syrine Kalleli, Paul Kervegan, Fei
+            Meng, Yohann Perron, and Nicolás Violante.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content">
+            <p>
+              <a href="https://marta-lopez-rauhut.github.io/gen-ai-footprint/">Template</a>. This page was built
+              using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template"
+                target="_blank">Academic Project Page Template</a> which was adopted from the <a
+                href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+              You are free to borrow the source code of this website, we just ask that you link back to this page in the
+              footer. <br> This website is licensed under a <a rel="license"
+                href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
+                Commons Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-</footer>
-<script src="static/js/environmental-assessment-data.js"></script>
-<script src="static/js/interactive-impact.js"></script>
-<script src="static/js/section-nav.js"></script>
-</body></html>
+  </footer>
+  <script src="static/js/environmental-assessment-data.js"></script>
+  <script src="static/js/interactive-impact.js"></script>
+  <script src="static/js/section-nav.js"></script>
+</body>
+
+</html>

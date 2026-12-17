@@ -116,6 +116,7 @@
   content: "";
 }
 .impact-intro { margin-bottom: .45rem; color: #475569; font-size: .94rem; line-height: 1.6; }
+.impact-reference-swatch { vertical-align: middle; }
 .interactive-impact input:focus-visible {
   outline: 2px solid var(--impact-accent);
   outline-offset: 3px;
@@ -143,7 +144,7 @@
 .impact-control-box legend { padding: 0 .35rem; color: #16353a; font-size: .88rem; font-weight: 700; }
 .impact-controls > .impact-control-separator {
   margin: .65rem 0 0;
-  padding-top: 1.65rem;
+  padding-top: 0.5rem;
   border-top: 1px solid var(--impact-border);
   color: #16353a;
   font-size: .88rem;
@@ -174,20 +175,16 @@
   background: #e6f4f0;
   color: var(--impact-accent-dark);
 }
+.impact-control-group label:has(input:not(:checked)) {
+  border-color: #f1a8a8;
+  background: #fef2f2;
+  color: #991b1b;
+}
+.impact-control-group input:checked ~ .impact-practice-disabled,
+.impact-control-group input:not(:checked) ~ .impact-practice-enabled {
+  display: none;
+}
 .impact-control-group input { flex: 0 0 auto; margin: .1rem 0 0; accent-color: var(--impact-accent); }
-.impact-control-group [data-strategy="keep-old"] { --card-color: var(--keep-old-color); }
-.impact-control-group [data-strategy="gpu-twice"] { --card-color: var(--gpu-twice-color); }
-.impact-control-group label[data-strategy] {
-  border-color: color-mix(in srgb, var(--card-color) 45%, #e2e8f0);
-  background: color-mix(in srgb, var(--card-color) 17%, #fff);
-  color: #334155;
-}
-.impact-control-group label[data-strategy]:is(:hover, :has(input:checked)) {
-  border-color: color-mix(in srgb, var(--card-color) 80%, #334155);
-  background: color-mix(in srgb, var(--card-color) 32%, #fff);
-  color: #334155;
-}
-.impact-control-group strong { color: inherit; }
 .impact-control-note {
   grid-column: 1 / -1;
   margin: .25rem 0 0;
@@ -242,12 +239,19 @@
   align-items: center;
   gap: .35rem;
 }
-.impact-legend li::before {
+.impact-legend li::before,
+.impact-legend-swatch {
   width: .72rem;
   height: .72rem;
   border-radius: .15rem;
   background: var(--legend-color);
+}
+.impact-legend li::before {
   content: "";
+}
+.impact-legend-swatch {
+  display: inline-block;
+  vertical-align: middle;
 }
 .impact-legend-keep-old { --legend-color: var(--keep-old-color); }
 .impact-legend-gpu-once { --legend-color: var(--gpu-once-color); }
@@ -324,7 +328,7 @@
 .impact-chart-note { fill: #475569; font-size: 11px; }
 .impact-chart-note-box { fill: #fff; stroke: #d1d5db; }
 .impact-panel .impact-workload-label { font-weight: 600; }
-.impact-panel .delta-label { fill: #1e293b; font-size: 10px; font-weight: 700; text-anchor: middle; }
+.impact-panel .delta-label { fill: #1e293b; font-size: 10px; font-weight: 700; }
 .impact-panel .grid-line { stroke: #e2e8f0; stroke-width: 1; }
 .impact-panel .base-line { stroke: #94a3b8; stroke-width: 1; }
 .impact-country-flag { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 22px; }
@@ -423,7 +427,7 @@ html { scroll-padding-top: var(--section-nav-height, 4.5rem); }
   .hero-body { padding: 3rem 1.25rem; }
   .section { padding: 2.5rem 1.25rem; }
   .has-text-justified { text-align: left !important; }
-  .impact-control-group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .impact-control-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .impact-control-group label { gap: .25rem; padding: .4rem .25rem; overflow-wrap: anywhere; }
   .impact-panel-header { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .impact-panel-header h4 { grid-column: 1; }

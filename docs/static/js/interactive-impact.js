@@ -5,18 +5,14 @@
   if (!precedingFigure) return;
 
   const strategies = [
-    { key: "keepOld", setting: "one_2080Ti", label: "Keep old GPU", color: "#efbf42" },
-    { key: "upgradeOnce", setting: "A6000", label: "Upgrade GPU once", color: "#4b9fe1" },
-    { key: "upgradeTwice", setting: "A6000_and_5000Ada", label: "Upgrade GPU twice", color: "#d94f82" },
+    { key: "keepOld", setting: "keep_old", label: "Keep old GPU", color: "#efbf42" },
+    { key: "upgradeOnce", setting: "upgrade_once", label: "Upgrade GPU once", color: "#4b9fe1" },
+    { key: "upgradeTwice", setting: "upgrade_twice", label: "Upgrade GPU twice", color: "#d94f82" },
   ];
   const [keepOld, upgradeOnce, upgradeTwice] = strategies;
-  const practiceChanges = {
-    "server-on": { strategy: keepOld, setting: "one_2080Ti_keep_on", turnServerOff: false },
-    "no-pytorch": { strategy: keepOld, setting: "one_2080Ti_noPyTorch", updateSoftware: false },
-    "full-server": {
-      strategy: upgradeTwice, setting: "A6000_and_5000Ada_and_server",
-      buyServers: true, label: "Upgrade full server twice",
-    },
+  const fullServerLabels = {
+    upgradeOnce: "Upgrade full server once",
+    upgradeTwice: "Upgrade full server twice",
   };
   const valueFormatter = new Intl.NumberFormat("en", { maximumSignificantDigits: 3 });
 
@@ -26,16 +22,32 @@
   explorer.innerHTML = `
     <h3 id="interactive-impact-title" class="title is-4" tabindex="-1">Environmental impact simulator</h3>
     <p class="impact-intro has-text-justified">
-      Explore the environmental impact of <b>good practices</b> and daily average <b>server utilization</b>!<br>The plots show impact variation with respect to a reference scenario that adopts best practices: servers turned off when unused, PyTorch always up to date, and GPU-only hardware upgrades.
+      Explore the environmental impact of <b>good practices</b> and daily average <b>server utilization</b>!<br>The plots compare your choices to a best-case scenario that turns off idle servers, keeps PyTorch up to date, upgrades only GPUs, and limits GPU power to boost efficiency. The environmental impacts in this best-case scenario are shown as <i>dashed lines</i> <svg class="impact-reference-swatch" width="14" height="6" viewBox="0 0 14 6" role="img" aria-label="dashed lines"><line x1="0" x2="14" y1="3" y2="3" stroke="black" stroke-width="2" stroke-dasharray="3 2"/></svg> across each bar.
     </p>
     <div class="impact-controls" style="--keep-old-color: ${keepOld.color}; --gpu-once-color: ${upgradeOnce.color}; --gpu-twice-color: ${upgradeTwice.color};">
       <fieldset class="impact-control-box impact-control-group">
         <legend>Good practices</legend>
-        <label><input type="radio" name="impact-practice" value="default" checked> <strong>Good practices enabled</strong></label>
-        <label data-strategy="keep-old"><input type="radio" name="impact-practice" value="server-on"> Keep servers always on</label>
-        <label data-strategy="keep-old"><input type="radio" name="impact-practice" value="no-pytorch"> Disable PyTorch updates</label>
-        <label data-strategy="gpu-twice"><input type="radio" name="impact-practice" value="full-server"> Upgrade full servers</label>
-        <p class="impact-control-note">Options apply to specific GPU upgrade scenarios only, indicated by their color.</p>
+        <label>
+          <input type="checkbox" name="impact-practice" value="server-on" aria-label="Turn off idle servers" checked>
+          <span class="impact-practice-enabled">Turn off idle servers</span>
+          <span class="impact-practice-disabled">Keep servers always on</span>
+        </label>
+        <label>
+          <input type="checkbox" name="impact-practice" value="no-pytorch" aria-label="Keep PyTorch up to date" checked>
+          <span class="impact-practice-enabled">Keep PyTorch up to date</span>
+          <span class="impact-practice-disabled">Never update PyTorch</span>
+        </label>
+        <label>
+          <input type="checkbox" name="impact-practice" value="full-server" aria-label="Upgrade GPUs only" checked>
+          <span class="impact-practice-enabled">Upgrade GPUs only</span>
+          <span class="impact-practice-disabled">Upgrade full servers</span>
+        </label>
+        <label>
+          <input type="checkbox" name="impact-practice" value="max-power" aria-label="Limit GPU power" checked>
+          <span class="impact-practice-enabled">Limit GPU power</span>
+          <span class="impact-practice-disabled">GPUs at max power</span>
+        </label>
+        <p class="impact-control-note"><i>Upgrade GPUs only</i> does not apply when there are no GPU upgrades (<span class="impact-legend-swatch impact-legend-keep-old" role="img" aria-label="${keepOld.label}"></span>).<br>An X means that the hardware-software setup cannot support the workload.</p>
       </fieldset>
       <fieldset class="impact-control-box">
         <legend>Daily server utilization</legend>
@@ -57,8 +69,8 @@
         <legend>Workload evolution scenario</legend>
         <ul>
           <li><span class="impact-workload-name">Constant</span><span class="impact-workload-description">Stays constant over time</span></li>
-          <li><span class="impact-workload-name">Exponential</span><span class="impact-workload-description">Doubles every three years</span></li>
-          <li><span class="impact-workload-name">Adjusted</span><span class="impact-workload-description">Grows with hardware throughput</span></li>
+          <li><span class="impact-workload-name">Exponential</span><span class="impact-workload-description">Doubles every 3 years</span></li>
+          <li><span class="impact-workload-name">Adjusted</span><span class="impact-workload-description">Grows with throughput</span></li>
         </ul>
       </fieldset>
     </div>
@@ -124,7 +136,7 @@
     },
     {
       key: "resources",
-      title: "Abiotic depletion potential",
+      title: "Abiotic depletion",
       emoji: "⛏️",
       unit: "g Sb-eq",
       embodiedOnly: true,
@@ -137,6 +149,7 @@
   ];
   const grid = explorer.querySelector("#impact-grid");
   const utilizationSlider = explorer.querySelector("#impact-utilization");
+  const practiceInputs = Array.from(explorer.querySelectorAll('input[name="impact-practice"]'));
   const utilizationLevels = { 30: "Low", 60: "Medium", 90: "High" };
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const panels = metrics.map(makePanel);
@@ -173,22 +186,32 @@
       country,
       workload,
       utilization,
-      true,
+      options.powerCap ?? true,
       options.updateSoftware ?? true,
       options.turnServerOff ?? true,
       options.buyServers ?? false,
     ));
   }
 
-  function strategyLabel(strategy, practice) {
-    const change = practiceChanges[practice];
-    return change?.strategy === strategy && change.label ? change.label : strategy.label;
+  function disabledPractices() {
+    return new Set(practiceInputs.filter(input => !input.checked).map(input => input.value));
   }
 
-  function selectedRow(strategy, country, workload, utilization, practice) {
-    const change = practiceChanges[practice];
-    const setting = change?.strategy === strategy ? change : strategy;
-    return getRow(setting.setting, country, workload, utilization, setting);
+  function strategyLabel(strategy, practices) {
+    if (practices.has("full-server")) return fullServerLabels[strategy.key] ?? strategy.label;
+    return strategy.label;
+  }
+
+  function selectedRow(strategy, country, workload, utilization, practices) {
+    const powerCap = !practices.has("max-power");
+    const buyServers = practices.has("full-server") && strategy !== keepOld;
+    const turnServerOff = !practices.has("server-on");
+    const updateSoftware = !practices.has("no-pytorch");
+    let setting = strategy.setting;
+    if (buyServers) setting += "_and_server";
+    if (!turnServerOff) setting += "_keep_on";
+    if (!updateSoftware) setting += "_no_PyTorch";
+    return getRow(setting, country, workload, utilization, { powerCap, buyServers, turnServerOff, updateSoftware });
   }
 
   function visibleComponents(metric, row, showEmbodied) {
@@ -221,7 +244,7 @@
   function chartScale(metric, showEmbodied) {
     let maximum = 0;
     for (const row of rows) {
-      if (!row.power_cap || (metric.countryCodes && !metric.countryCodes.includes(row.country))) continue;
+      if (metric.countryCodes && !metric.countryCodes.includes(row.country)) continue;
       if (metric.useProxy && (row.country !== sweden.code || row.workload_evolution !== constantWorkload.key)) continue;
       maximum = Math.max(maximum, total(visibleComponents(metric, row, showEmbodied)) ?? 0);
     }
@@ -241,6 +264,7 @@
     if (anchor) element.setAttribute("text-anchor", anchor);
     element.textContent = text;
     svg.append(element);
+    return element;
   }
 
   function drawMarker(svg, x, y, description) {
@@ -255,7 +279,7 @@
     svg.append(marker);
   }
 
-  function drawChart(metric, practice, utilization, showEmbodied, previousBars, scale, example) {
+  function drawChart(metric, practices, utilization, showEmbodied, previousBars, scale, example) {
     const chartCountries = metric.useProxy ? [sweden]
       : countries.filter(({ code }) => !metric.countryCodes || metric.countryCodes.includes(code));
     const chartWorkloads = metric.useProxy ? [constantWorkload] : workloads;
@@ -278,7 +302,7 @@
         strategies.forEach((strategy, seriesIndex) => {
           const key = `${country.code}|${workload.key}|${strategy.key}`;
           const selected = visibleComponents(metric, selectedRow(
-            strategy, country.code, workload.key, utilization, practice,
+            strategy, country.code, workload.key, utilization, practices,
           ), showEmbodied);
           const reference = total(visibleComponents(metric, getRow(
             strategy.setting, country.code, workload.key, utilization,
@@ -306,7 +330,8 @@
       const series = strategies.flatMap(({ key }, index) =>
         example.strategies.includes(key) ? [index] : []
       );
-      chartCountries.forEach((_, countryIndex) => {
+      chartCountries.forEach(({ code }, countryIndex) => {
+        if (example.country && example.country !== code) return;
         chartWorkloads.forEach(({ key }, workloadIndex) => {
           if (example.workload && example.workload !== key) return;
           const center = workloadGroupCenter(countryIndex, workloadIndex);
@@ -363,7 +388,7 @@
 
     const referenceLines = [];
     const bars = new Map();
-    const showingReference = practice === "default";
+    const showingReference = practices.size === 0;
     for (const { key, strategy, workload, countryIndex, workloadIndex, seriesIndex, selected, value, reference } of points) {
       const x = workloadGroupCenter(countryIndex, workloadIndex) + (seriesIndex - 1) * barStep;
       const previous = previousBars.get(key);
@@ -421,16 +446,18 @@
         } else if (hasDelta) {
           comparison = `, ${formatDelta(roundedDelta)} relative to the reference`;
         }
-        title.textContent = `${strategyLabel(strategy, practice)}: ${formatValue(value)} ${metric.unit}${comparison}`;
+        title.textContent = `${strategyLabel(strategy, practices)}: ${formatValue(value)} ${metric.unit}${comparison}`;
         group.prepend(title);
         if (hasDelta) {
-          addText(group, x, Math.min(segmentBottom, referenceY) - 5,
-            formatDelta(roundedDelta), "delta-label", "middle");
+          const labelX = x + 3;
+          const labelY = Math.min(segmentBottom, referenceY) - 5;
+          const label = addText(group, labelX, labelY, formatDelta(roundedDelta), "delta-label");
+          label.setAttribute("transform", `rotate(-65 ${labelX} ${labelY})`);
         }
-      } else if (dataMaximum > 0) {
-        const referenceNote = reference === null ? ". The reference is also infeasible." : "";
+      } else {
+        const referenceNote = reference === null ? " The reference is also unavailable." : "";
         drawMarker(group, x, bottom - 8,
-          `Infeasible: ${workload.label.toLowerCase()} workload exceeds GPU throughput${referenceNote}`);
+          `${strategyLabel(strategy, practices)}: no data for the ${workload.label.toLowerCase()} workload.${referenceNote}`);
       }
       svg.append(group);
     }
@@ -527,45 +554,34 @@
       toggle.setAttribute("aria-label", `Show embodied impacts for ${metric.title}`);
       label.append(toggle, " Show embodied");
       header.append(label);
-      toggle.addEventListener("change", () => renderPanel(panelState));
+      toggle.addEventListener("change", () => renderPanel(panelState, disabledPractices()));
     }
     panel.append(header, chart);
     grid.append(panel);
     return panelState;
   }
 
-  function renderPanel(panel, example) {
-    const practice = explorer.querySelector('input[name="impact-practice"]:checked').value;
+  function renderPanel(panel, practices, example) {
     const showEmbodied = panel.embodiedToggle?.checked ?? true;
     const scale = showEmbodied ? panel.fullScale : panel.operationalScale ?? panel.fullScale;
-    const { svg, bars } = drawChart(panel.metric, practice, `${utilizationSlider.value}%`,
+    const { svg, bars } = drawChart(panel.metric, practices, `${utilizationSlider.value}%`,
       showEmbodied, panel.bars, scale, example);
     panel.chart.replaceChildren(svg);
     if (example) {
+      if (example.country && panel.chart.scrollWidth > panel.chart.clientWidth) {
+        const band = svg.querySelector(".impact-example-band");
+        if (band) {
+          panel.chart.scrollLeft += band.getBoundingClientRect().left - panel.chart.getBoundingClientRect().left;
+        }
+      }
       window.setTimeout(() => svg.classList.add("impact-example-faded"), 500);
     }
     panel.bars = bars;
   }
 
   function render(example) {
-    const practice = explorer.querySelector('input[name="impact-practice"]:checked').value;
-    const utilization = `${utilizationSlider.value}%`;
-    const change = practiceChanges[practice];
-    const resetPractice = change && countries.some(({ code }) =>
-      workloads.some(({ key }) => {
-        // Keep the available workloads at low utilization when PyTorch updates are disabled.
-        if (practice === "no-pytorch" && utilization === "30%" && key === "exponential") {
-          return false;
-        }
-        return selectedRow(change.strategy, code, key, utilization, "default") &&
-          !selectedRow(change.strategy, code, key, utilization, practice);
-      }),
-    );
-    if (resetPractice) {
-      explorer.querySelector('input[name="impact-practice"][value="default"]').checked = true;
-    }
-    const activePractice = resetPractice ? "default" : practice;
-    const fullServer = activePractice === "full-server";
+    const practices = disabledPractices();
+    const fullServer = practices.has("full-server");
     if (fullServer && waterEmbodiedBeforeFullServer === undefined) {
       waterEmbodiedBeforeFullServer = waterPanel.embodiedToggle.checked;
       waterPanel.embodiedToggle.checked = true;
@@ -573,35 +589,37 @@
       waterPanel.embodiedToggle.checked = waterEmbodiedBeforeFullServer;
       waterEmbodiedBeforeFullServer = undefined;
     }
+    explorer.querySelector(".impact-legend-gpu-once").textContent =
+      strategyLabel(upgradeOnce, practices);
     explorer.querySelector(".impact-legend-gpu-twice").textContent =
-      strategyLabel(upgradeTwice, activePractice);
+      strategyLabel(upgradeTwice, practices);
     utilizationSlider.setAttribute("aria-valuetext", utilizationLevels[utilizationSlider.value]);
     for (const panel of panels) {
       const panelExample = example?.panelKeys.includes(panel.metric.key) ? example : undefined;
       if (panel.embodiedToggle && panelExample?.showEmbodied) {
         panel.embodiedToggle.checked = true;
       }
-      renderPanel(panel, panelExample);
+      renderPanel(panel, practices, panelExample);
     }
     explorer.querySelector("#impact-chart-status").textContent =
-      (resetPractice ? "Selected practice unavailable at this utilization. Good practices enabled. " : "") +
       `Charts updated. Utilization: ${utilizationLevels[utilizationSlider.value]}.`;
   }
 
   const examples = {
     "server-on": {
-      practice: "server-on", utilization: "30", panelKeys: ["climate"], strategies: ["keepOld"],
+      disabledPractices: ["server-on"], utilization: "30", panelKeys: ["climate"],
+      country: "PL", strategies: strategies.map(({ key }) => key),
     },
     "full-server": {
-      practice: "full-server", panelKeys: ["climate", "water", "resources"],
-      strategies: ["upgradeTwice"], showEmbodied: true,
+      disabledPractices: ["full-server"], panelKeys: ["climate", "water", "resources"],
+      strategies: Object.keys(fullServerLabels), showEmbodied: true,
     },
     embodied: {
-      practice: "default", panelKeys: ["water", "resources"],
+      disabledPractices: [], panelKeys: ["water", "resources"],
       strategies: ["upgradeOnce", "upgradeTwice"], showEmbodied: true,
     },
     rebound: {
-      practice: "default", panelKeys: ["climate", "water"], workload: "adjusted",
+      disabledPractices: [], utilization: "90", panelKeys: ["climate", "water"], workload: "adjusted",
       strategies: ["upgradeOnce", "upgradeTwice"],
     },
   };
@@ -611,7 +629,9 @@
     if (!example) continue;
     button.hidden = false;
     button.addEventListener("click", () => {
-      explorer.querySelector(`input[name="impact-practice"][value="${example.practice}"]`).checked = true;
+      for (const input of practiceInputs) {
+        input.checked = !example.disabledPractices.includes(input.value);
+      }
       if (example.utilization) utilizationSlider.value = example.utilization;
       render(example);
 
