@@ -116,6 +116,11 @@
   content: "";
 }
 .impact-intro { margin-bottom: .45rem; color: #475569; font-size: .94rem; line-height: 1.6; }
+.impact-intro-lead {
+  color: var(--impact-accent-dark);
+  font-size: 1rem;
+  font-weight: 600;
+}
 .impact-reference-swatch { vertical-align: middle; }
 .interactive-impact input:focus-visible {
   outline: 2px solid var(--impact-accent);
@@ -126,6 +131,22 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
+  margin-bottom: 1.25rem;
+}
+.impact-legends-title {
+  margin: .35rem 0 .75rem;
+  padding-bottom: .4rem;
+  border-bottom: 1px solid var(--impact-border);
+  color: #16353a;
+  font-size: .88rem;
+  font-weight: 700;
+  text-align: left;
+}
+.impact-legends {
+  display: grid;
+  grid-template-columns: minmax(31rem, max-content) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
   margin-bottom: 1.25rem;
 }
 .impact-control-box,
@@ -142,14 +163,6 @@
 
 /* Practice options */
 .impact-control-box legend { padding: 0 .35rem; color: #16353a; font-size: .88rem; font-weight: 700; }
-.impact-controls > .impact-control-separator {
-  margin: .65rem 0 0;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--impact-border);
-  color: #16353a;
-  font-size: .88rem;
-  font-weight: 700;
-}
 .impact-control-group {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -220,15 +233,18 @@
   font-weight: 700;
 }
 /* GPU upgrade and workload legends */
-.impact-controls :is(.impact-legend, .impact-workload-legend) ul {
-  display: grid;
-  gap: .25rem;
+.impact-legends :is(.impact-legend, .impact-workload-legend) ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.25rem;
   padding: 0;
   list-style: none;
 }
-.impact-controls :is(.impact-legend, .impact-workload-legend) :is(ul, li) {
+.impact-legends :is(.impact-legend, .impact-workload-legend) :is(ul, li) {
   margin: 0;
 }
+.impact-legend ul { column-gap: .75rem; }
+.impact-workload-legend ul { column-gap: 2rem; }
 .impact-legend li,
 .impact-workload-name {
   color: #334155;
@@ -257,12 +273,13 @@
 .impact-legend-gpu-once { --legend-color: var(--gpu-once-color); }
 .impact-legend-gpu-twice { --legend-color: var(--gpu-twice-color); }
 .impact-workload-legend li {
-  display: grid;
-  grid-template-columns: 5.2rem minmax(0, 1fr);
-  gap: .5rem;
+  display: flex;
+  align-items: baseline;
+  gap: .35rem;
+  min-width: 0;
 }
 .impact-workload-name { font-weight: 600; }
-.impact-workload-description { color: #64748b; font-size: .72rem; line-height: 1.4; }
+.impact-workload-description { color: #334155; font-size: .78rem; line-height: 1.4; }
 
 /* Chart cards and plots */
 .impact-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
@@ -402,6 +419,9 @@ html { scroll-padding-top: var(--section-nav-height, 4.5rem); }
   .impact-panel--resources .impact-panel-header { grid-template-columns: minmax(0, 1fr); }
   .impact-panel--resources h4 { grid-column: 1; }
 }
+@media (max-width: 69.999rem) {
+  .impact-legends { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (min-width: 70rem) {
   .interactive-impact {
     --impact-width: min(92rem, calc(100vw - 3rem));
@@ -414,6 +434,8 @@ html { scroll-padding-top: var(--section-nav-height, 4.5rem); }
   }
   .interactive-impact > .title,
   .impact-intro,
+  .impact-legends-title,
+  .impact-legends,
   .impact-error { grid-column: 1 / -1; }
   .impact-intro { text-align: left !important; }
   .impact-controls {
@@ -429,6 +451,7 @@ html { scroll-padding-top: var(--section-nav-height, 4.5rem); }
   .has-text-justified { text-align: left !important; }
   .impact-control-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .impact-control-group label { gap: .25rem; padding: .4rem .25rem; overflow-wrap: anywhere; }
+  .impact-legends { gap: .6rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .impact-panel-header { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .impact-panel-header h4 { grid-column: 1; }
   .impact-embodied-toggle { justify-self: center; }

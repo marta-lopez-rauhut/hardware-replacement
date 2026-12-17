@@ -19,12 +19,34 @@
   const explorer = document.createElement("section");
   explorer.className = "interactive-impact";
   explorer.setAttribute("aria-labelledby", "interactive-impact-title");
+  explorer.style.setProperty("--keep-old-color", keepOld.color);
+  explorer.style.setProperty("--gpu-once-color", upgradeOnce.color);
+  explorer.style.setProperty("--gpu-twice-color", upgradeTwice.color);
   explorer.innerHTML = `
     <h3 id="interactive-impact-title" class="title is-4" tabindex="-1">Environmental impact simulator</h3>
     <p class="impact-intro has-text-justified">
-      Explore the environmental impact of <b>good practices</b> and daily average <b>server utilization</b>!<br>The plots compare your choices to a best-case scenario that turns off idle servers, keeps PyTorch up to date, upgrades only GPUs, and limits GPU power to boost efficiency. The environmental impacts in this best-case scenario are shown as <i>dashed lines</i> <svg class="impact-reference-swatch" width="14" height="6" viewBox="0 0 14 6" role="img" aria-label="dashed lines"><line x1="0" x2="14" y1="3" y2="3" stroke="black" stroke-width="2" stroke-dasharray="3 2"/></svg> across each bar.
+      <span class="impact-intro-lead">Explore the environmental impact of <b>good practices</b> and daily average <b>server utilization</b>!</span><br>The plots compare your choices to a best-case scenario that turns off idle servers, keeps PyTorch up to date, upgrades only GPUs, and limits GPU power to boost efficiency. The environmental impacts in this best-case scenario are shown as <i>dashed lines</i> <svg class="impact-reference-swatch" width="14" height="6" viewBox="0 0 14 6" role="img" aria-label="dashed lines"><line x1="0" x2="14" y1="3" y2="3" stroke="black" stroke-width="2" stroke-dasharray="3 2"/></svg> across each bar.
     </p>
-    <div class="impact-controls" style="--keep-old-color: ${keepOld.color}; --gpu-once-color: ${upgradeOnce.color}; --gpu-twice-color: ${upgradeTwice.color};">
+    <h4 class="impact-legends-title">Legend</h4>
+    <div class="impact-legends">
+      <fieldset class="impact-control-box impact-legend">
+        <legend>GPU upgrade scenario</legend>
+        <ul>
+          <li class="impact-legend-keep-old">${keepOld.label}</li>
+          <li class="impact-legend-gpu-once">${upgradeOnce.label}</li>
+          <li class="impact-legend-gpu-twice">${upgradeTwice.label}</li>
+        </ul>
+      </fieldset>
+      <fieldset class="impact-control-box impact-workload-legend">
+        <legend>Workload evolution scenario</legend>
+        <ul>
+          <li><span class="impact-workload-name">Constant</span><span class="impact-workload-description">Stays constant over time</span></li>
+          <li><span class="impact-workload-name">Exponential</span><span class="impact-workload-description">Doubles every 3 years</span></li>
+          <li><span class="impact-workload-name">Adjusted</span><span class="impact-workload-description">Grows with throughput</span></li>
+        </ul>
+      </fieldset>
+    </div>
+    <div class="impact-controls">
       <fieldset class="impact-control-box impact-control-group">
         <legend>Good practices</legend>
         <label>
@@ -55,23 +77,6 @@
           <input id="impact-utilization" type="range" min="30" max="90" step="30" value="90" aria-label="Server utilization" aria-valuetext="High">
           <div class="impact-slider-labels" aria-hidden="true"><span>Low</span><span>Medium</span><span>High</span></div>
         </div>
-      </fieldset>
-      <h4 class="impact-control-separator">Legend</h4>
-      <fieldset class="impact-control-box impact-legend">
-        <legend>GPU upgrade scenario</legend>
-        <ul>
-          <li class="impact-legend-keep-old">${keepOld.label}</li>
-          <li class="impact-legend-gpu-once">${upgradeOnce.label}</li>
-          <li class="impact-legend-gpu-twice">${upgradeTwice.label}</li>
-        </ul>
-      </fieldset>
-      <fieldset class="impact-control-box impact-workload-legend">
-        <legend>Workload evolution scenario</legend>
-        <ul>
-          <li><span class="impact-workload-name">Constant</span><span class="impact-workload-description">Stays constant over time</span></li>
-          <li><span class="impact-workload-name">Exponential</span><span class="impact-workload-description">Doubles every 3 years</span></li>
-          <li><span class="impact-workload-name">Adjusted</span><span class="impact-workload-description">Grows with throughput</span></li>
-        </ul>
       </fieldset>
     </div>
     <div id="impact-grid" class="impact-grid"></div>
